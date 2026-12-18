@@ -21,6 +21,7 @@ GitHub traffic / stars · npm下载量 · PyPI下载量<br>
 [![MCP](https://img.shields.io/badge/MCP-1.x%20%7C%202.x-8a2be2.svg)]
 [![PyPI](https://img.shields.io/pypi/v/devstats-mcp)](https://pypi.org/project/devstats-mcp/)
 [![GitHub stars](https://img.shields.io/github/stars/Amano-Tooko/devstats-mcp?style=social)](https://github.com/Amano-Tooko/devstats-mcp/stargazers)
+[![Devstats MCP on mcprush](https://mcprush.com/badge/devstats-mcp/score.svg)](https://mcprush.com/to/devstats-mcp?ref=badge)
 
 </div>
 
