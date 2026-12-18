@@ -1,0 +1,30 @@
+# devstats-mcp
+
+> MCP stdio server for live open-source project stats: GitHub traffic (views / clones / uniques / popular paths / referrers), GitHub repo info + latest release, npm downloads, PyPI downloads.
+
+## Install
+- `pip install devstats-mcp` (or `uvx devstats-mcp`)
+- MCP config: {"mcpServers":{"devstats":{"command":"uvx","args":["devstats-mcp"],"env":{"GITHUB_TOKEN":"ghp_..."}}}}
+- Required env: `GITHUB_TOKEN` — PAT with push access to each repo (GitHub tools only; npm / PyPI tools work without it)
+  - Classic PAT: `repo` scope; Fine-grained PAT: select the target repos, Administration: Read (traffic) + Metadata: Read
+
+## Tools (6)
+- `github_traffic(repo)` — last 14 days views / clones totals + daily series + popular paths + referrers (owner-only)
+- `github_repo(repo)` — stars / forks / watchers (= subscribers_count) / open_issues / description / topics + latest release assets download counts
+- `npm_downloads(pkg, period="last-week")` — period: last-day | last-week | last-month → downloads + date range
+- `npm_daily(pkg, days=14)` — daily download series (1..365 days, UTC, ends yesterday)
+- `pypi_downloads(pkg, period="last-week")` — recent (last_day / last_week / last_month) + daily with_mirrors / without_mirrors
+- `snapshot()` — all of the above for the default tracked projects: 4 GitHub repos, npm dsh-quest-service, PyPI cae-lanes & paper-fetch-mcp
+
+## Notes
+- Every tool returns a pydantic model with `ok` + `message`; failures return ok=False (never raise)
+- In-process cache: 60s TTL keyed by URL
+- npm and PyPI counts include CI / mirrors / bots; `with_mirrors` >= `without_mirrors`
+- GitHub Traffic API only keeps 14 days and requires push access; GITHUB_TOKEN is never logged
+- pypistats `/overall` daily data covers only the last few days as of 2026-12 (API-side limit); `recent` is complete
+- Tool argument schemas are exposed through MCP `tools/list`
+- Read first: README.md (Chinese)
+
+## Related
+- https://github.com/Amano-Tooko/devstats-mcp
+- https://pypi.org/project/devstats-mcp/

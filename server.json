@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Amano-Tooko/devstats-mcp",
+  "description": "Live open-source project stats over MCP: GitHub traffic and repo info, npm and PyPI downloads.",
+  "repository": {
+    "url": "https://github.com/Amano-Tooko/devstats-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "devstats-mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "remotes": []
+}
