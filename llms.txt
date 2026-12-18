@@ -16,6 +16,11 @@
 - `pypi_downloads(pkg, period="last-week")` — recent (last_day / last_week / last_month) + daily with_mirrors / without_mirrors
 - `snapshot()` — all of the above for the default tracked projects: 4 GitHub repos, npm dsh-quest-service, PyPI cae-lanes & paper-fetch-mcp
 
+## Local web dashboard (v0.2.0+)
+- `devstats-mcp web` serves a local dashboard at http://127.0.0.1:8787/ (options: --host, --port, --no-open; GET /api/snapshot returns snapshot JSON)
+- `devstats-mcp report --out devstats-report.html` writes a single-file static HTML report (data embedded; opens offline)
+- `devstats-mcp --help` / `devstats-mcp --version`; no args = MCP stdio server (unchanged)
+
 ## Notes
 - Every tool returns a pydantic model with `ok` + `message`; failures return ok=False (never raise)
 - In-process cache: 60s TTL keyed by URL

@@ -6,7 +6,7 @@
 
 <p>
 GitHub traffic / stars · npm下载量 · PyPI下载量<br>
-一个MCP stdio server，只依赖 <code>mcp</code>，请求全走标准库 <code>urllib</code>
+一个MCP stdio server + 自带本地Web仪表盘（<code>devstats-mcp web</code>），只依赖 <code>mcp</code>，请求全走标准库 <code>urllib</code>
 </p>
 
 <p>
@@ -130,6 +130,28 @@ GitHub的Traffic接口只对仓库所有者开放，所以需要一个对该仓�
 - 把token放进MCP配置的`env.GITHUB_TOKEN`，重启MCP客户端。
 
 `GITHUB_TOKEN`缺失或为空时，GitHub工具直接返回`ok=False`和清晰的配置指引（不会抛异常）；npm和PyPI工具不需要token。
+
+## 📊 Web 仪表盘（v0.2.0 新增）
+
+不想走MCP客户端、想直接打开浏览器看？`devstats-mcp`自带一个本地Web看板（只用Python标准库，零额外依赖）：
+
+```bash
+devstats-mcp web                       # 启动并在浏览器打开 http://127.0.0.1:8787/
+devstats-mcp web --port 9000 --no-open # 换端口、不自动开浏览器
+python -m devstats_mcp web             # 等价写法
+devstats-mcp report --out devstats-report.html   # 生成单文件静态HTML报告（双击可看，无需服务）
+```
+
+![devstats-mcp Web 仪表盘（演示数据）](docs/dashboard.png)
+
+> 上图为界面预览（演示数据，非真实读数）。
+
+- 页面一屏看完：4个GitHub仓库的 stars / forks / watchers / open issues、最近14天views/clones汇总与每日柱状图、热门路径与referrers；npm最近一周与每日下载柱状图；PyPI recent三项与每日`with_mirrors`/`without_mirrors`柱状图。
+- 数据源就是`snapshot()`（同一进程60秒缓存），所以`GITHUB_TOKEN`没设时GitHub卡片会显示配置提示（`ok=False`的message），npm/PyPI照常显示。
+- 页面每60秒自动刷新（可取消勾选），右上角有「刷新」按钮；接口`GET /api/snapshot`返回与MCP工具同源的JSON。
+- 默认只监听`127.0.0.1`（仅本机）；用`--host 0.0.0.0`会把页面暴露给局域网（页面含服务端数据），请只在可信网络用。
+- `report`生成的HTML把数据内嵌在文件里（`initial-data`脚本块，`</`已转义），可离线打开、可分享；静态报告不支持在线刷新。
+- 安全：页面与`/api/snapshot`不显示、不包含`GITHUB_TOKEN`；token只在服务端请求GitHub时使用。
 
 ## 工具
 

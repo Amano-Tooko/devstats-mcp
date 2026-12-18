@@ -17,6 +17,7 @@
 import json
 import os
 import re
+import sys
 import threading
 import time
 import urllib.error
@@ -32,7 +33,7 @@ try:  # mcp >= 2.x (MCPServer)
 except ImportError:  # mcp 1.x (FastMCP)
     from mcp.server.fastmcp import FastMCP as _Server
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 mcp = _Server("devstats-mcp")
 
@@ -847,7 +848,42 @@ def snapshot() -> SnapshotResult:
     )
 
 
-def main() -> None:
+_HELP = """devstats-mcp —— 开源项目实时数据 MCP server（GitHub traffic / npm / PyPI）+ 本地 Web 仪表盘
+
+用法：
+  devstats-mcp                 启动 MCP stdio server（MCP 客户端默认方式）
+  devstats-mcp web [选项]      启动本地 Web 仪表盘（默认 http://127.0.0.1:8787/）
+  devstats-mcp report [选项]   生成单文件静态 HTML 报告
+  devstats-mcp --version       显示版本
+  devstats-mcp --help          显示本帮助
+
+web 选项：    --host 127.0.0.1   --port 8787   --no-open
+report 选项： --out devstats-report.html
+
+环境变量：GITHUB_TOKEN（GitHub 工具 / traffic / repo 信息所需；npm / PyPI 不需要）
+"""
+
+
+def main(argv=None) -> None:
+    """入口：无参数 = MCP stdio server；web / report 子命令用于浏览器查看数据。"""
+    args = list(sys.argv[1:] if argv is None else argv)
+    if args:
+        head = args[0]
+        if head in ("-h", "--help"):
+            print(_HELP)
+            return
+        if head in ("-V", "--version"):
+            print("devstats-mcp " + __version__)
+            return
+        if head == "web":
+            from .web import cmd_web
+            raise SystemExit(cmd_web(args[1:]))
+        if head == "report":
+            from .web import cmd_report
+            raise SystemExit(cmd_report(args[1:]))
+        print("未知子命令或参数: %s\n" % head, file=sys.stderr)
+        print(_HELP, file=sys.stderr)
+        raise SystemExit(2)
     mcp.run()
 
 

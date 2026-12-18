@@ -2,6 +2,21 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 SemVer。
 
+## [0.2.0] - 2026-12-18
+
+### 新增
+- `devstats-mcp web [--host 127.0.0.1] [--port 8787] [--no-open]`：本地Web仪表盘（标准库`http.server`，零额外依赖）。
+  页面展示4个GitHub仓库的stars/forks/watchers/open issues、最近14天views/clones汇总与每日柱状图、popular paths、referrers；
+  npm `last-week`汇总与每日下载柱状图；PyPI recent三项与每日`with_mirrors`/`without_mirrors`柱状图。
+  每60秒自动刷新（可取消），`GET /api/snapshot`返回与MCP工具`snapshot()`同源的JSON。
+- `devstats-mcp report [--out devstats-report.html]`：生成单文件静态HTML报告（数据内嵌，离线可看）。
+- `devstats-mcp --help` / `--version`；无参数时行为不变（MCP stdio server）。
+- 新增离线测试`tests/test_web.py`（页面渲染、静态报告内嵌与`</script>`转义、HTTP端点、CLI分发）。
+
+### 说明
+- Web看板默认只绑定`127.0.0.1`；`--host 0.0.0.0`会暴露给局域网。
+- 页面同`snapshot()`：缺少`GITHUB_TOKEN`时GitHub卡片显示提示，npm/PyPI照常显示。
+
 ## [0.1.0] - 2026-12-18
 
 ### 新增
