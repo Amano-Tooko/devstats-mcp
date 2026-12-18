@@ -2,6 +2,11 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 SemVer。
 
+## [0.2.1] - 2026-12-18
+
+### 变更
+- `snapshot()` 默认监控清单可配置：环境变量 `DEVSTATS_TARGETS` 或 `~/.devstats-mcp.json`（JSON：`{"repos":[...],"npm":[...],"pypi":[...]}`）；缺省键用内置默认。
+
 ## [0.2.0] - 2026-12-18
 
 ### 新增

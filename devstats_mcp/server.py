@@ -33,7 +33,7 @@ try:  # mcp >= 2.x (MCPServer)
 except ImportError:  # mcp 1.x (FastMCP)
     from mcp.server.fastmcp import FastMCP as _Server
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 mcp = _Server("devstats-mcp")
 
