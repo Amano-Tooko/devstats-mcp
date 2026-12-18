@@ -174,6 +174,14 @@ devstats-mcp report --out devstats-report.html   # 生成单文件静态HTML报�
 
 `SnapshotResult`包含`github[]`、`npm[]`、`pypi[]`、`failures`（失败子项个数）、`generated_at`（UTC时间）和`message`。子项独立容错：某个子项失败只影响它自己（子项`ok=False`+`message`）；全部成功时总体`ok=True`，有失败时总体`ok=False`、`failures>0`、`message`列出失败的子项名。
 
+**默认清单可以换成你自己的项目**（不是作者的）：设环境变量`DEVSTATS_TARGETS`，或写一份`~/.devstats-mcp.json`，JSON形如：
+
+```json
+{"repos": ["your-name/your-repo"], "npm": ["your-npm-pkg"], "pypi": ["your-pypi-pkg"]}
+```
+
+缺失的键用内置默认值；环境变量里的键覆盖文件里的键。单工具（`github_traffic`等）不受这个配置影响，传什么查什么。
+
 ### 返回字段速览
 
 - `TrafficResult`：`ok`、`message`、`repo`、`window_days`、`views_total`、`views_uniques`、`clones_total`、`clones_uniques`、`views_daily[]`、`clones_daily[]`、`popular_paths[]`、`referrers[]`、`note`
@@ -189,6 +197,7 @@ MCP的`tools/list`里能看到每个参数的完整schema与说明。
 | 变量 | 是否必需 | 说明 |
 |---|---|---|
 | `GITHUB_TOKEN` | 仅GitHub工具（`github_traffic`、`github_repo`，以及`snapshot`里的GitHub部分）必需；npm/PyPI工具不需要 | 调GitHub API的PAT。Traffic接口需要对该仓库有push权限：Classic PAT勾`repo` scope；Fine-grained PAT选目标仓库并授予`Administration: Read`（traffic）与`Metadata: Read`（仓库信息）。 |
+| `DEVSTATS_TARGETS` | 可选 | `snapshot()`默认监控清单的JSON覆盖：`{"repos":["owner/repo"],"npm":["pkg"],"pypi":["pkg"]}`；也可写`~/.devstats-mcp.json`。 |
 
 没有其他必填环境变量。`GITHUB_TOKEN`只出现在请求头里：不写日志、不进缓存键、不进返回结果。
 

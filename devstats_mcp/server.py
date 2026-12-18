@@ -72,7 +72,43 @@ REPO_NOTE = (
 SNAPSHOT_NOTE = (
     "snapshot 一次调用约触发 24 个 GitHub API 请求（4 仓库 × (4 个 traffic 接口 + 仓库信息 + 最新 release)）"
     "以及 npm / pypistats 请求；进程内 60 秒缓存会合并重复调用。"
+    "默认监控清单可用环境变量 DEVSTATS_TARGETS 或 ~/.devstats-mcp.json 配置："
+    'JSON 形如 {"repos":["owner/repo"],"npm":["pkg"],"pypi":["pkg"]}，缺省键用内置默认。'
 )
+
+
+def _load_targets():
+    """snapshot() 的默认监控清单可配置（2026-12-18）：
+    环境变量 DEVSTATS_TARGETS 或 ~/.devstats-mcp.json（JSON）：
+      {"repos": ["owner/repo"], "npm": ["pkg"], "pypi": ["pkg"]}
+    环境变量里的键覆盖文件里的键；缺失/非法的键用内置默认值。
+    """
+    cfg = {}
+    try:
+        p = os.path.expanduser("~/.devstats-mcp.json")
+        if os.path.isfile(p):
+            with open(p, encoding="utf-8") as f:
+                cfg = json.load(f) or {}
+    except Exception:
+        cfg = {}
+    raw = (os.environ.get("DEVSTATS_TARGETS") or "").strip()
+    if raw:
+        try:
+            env_cfg = json.loads(raw) or {}
+            if isinstance(env_cfg, dict):
+                cfg = {**cfg, **env_cfg}
+        except Exception:
+            pass
+
+    def pick(key, default):
+        v = cfg.get(key) if isinstance(cfg, dict) else None
+        if isinstance(v, list):
+            items = [str(x).strip() for x in v if isinstance(x, str) and x.strip()]
+            if items:
+                return items
+        return list(default)
+
+    return pick("repos", DEFAULT_REPOS), pick("npm", DEFAULT_NPM_PACKAGES), pick("pypi", DEFAULT_PYPI_PACKAGES)
 
 GITHUB_TOKEN_HINT = (
     "缺少环境变量 GITHUB_TOKEN。GitHub 的 traffic 接口只有仓库所有者能读，所以需要一个 PAT："
@@ -789,7 +825,8 @@ class SnapshotResult(BaseModel):
 
 @mcp.tool()
 def snapshot() -> SnapshotResult:
-    """一次性汇总默认监控的全部项目：
+    """一次性汇总默认监控的全部项目（默认清单可配置：环境变量 DEVSTATS_TARGETS 或 ~/.devstats-mcp.json：
+    {"repos":["owner/repo"],"npm":["pkg"],"pypi":["pkg"]}）：
     - GitHub：Amano-Tooko/cae-lanes、dsh-quest、paper-fetch-mcp、gemini-ip-checker（每个给 traffic + 仓库信息/最新 release）
     - npm：dsh-quest-service（last-week 汇总 + 最近 14 天每日）
     - PyPI：cae-lanes、paper-fetch-mcp（recent + 每日 with_mirrors / without_mirrors）
@@ -800,9 +837,10 @@ def snapshot() -> SnapshotResult:
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     failures = 0
     fail_names = []
+    repos, npm_pkgs, pypi_pkgs = _load_targets()
 
     gh = []
-    for repo in DEFAULT_REPOS:
+    for repo in repos:
         traffic = github_traffic(repo)
         info = github_repo(repo)
         if not traffic.ok:
@@ -814,7 +852,7 @@ def snapshot() -> SnapshotResult:
         gh.append(GitHubSnapshot(repo=repo, repo_info=info, traffic=traffic))
 
     npm_list = []
-    for pkg in DEFAULT_NPM_PACKAGES:
+    for pkg in npm_pkgs:
         downloads = npm_downloads(pkg, "last-week")
         daily = npm_daily(pkg, 14)
         if not downloads.ok:
@@ -826,7 +864,7 @@ def snapshot() -> SnapshotResult:
         npm_list.append(NpmSnapshot(package=pkg, downloads=downloads, daily=daily))
 
     pypi_list = []
-    for pkg in DEFAULT_PYPI_PACKAGES:
+    for pkg in pypi_pkgs:
         res = pypi_downloads(pkg, "last-week")
         if not res.ok:
             failures += 1
